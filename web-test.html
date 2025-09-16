@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Burs Kart - Web Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: #2196F3;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+        .nfc-area {
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 48px 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .nfc-area:hover {
+            border-color: #2196F3;
+            background: #f0f8ff;
+        }
+        .nfc-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .nfc-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .nfc-subtext {
+            color: #999;
+            font-size: 12px;
+        }
+        .skip-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .skip-btn:hover {
+            background: #5a6268;
+        }
+        .status {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            display: none;
+        }
+        .phone-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+        .phone-input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        .continue-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .continue-btn:hover {
+            background: #1976D2;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🎓</div>
+        <h1>Yıldırım Belediyesi</h1>
+        <p class="subtitle">Burs Kartı Sistemi</p>
+        
+        <!-- NFC Screen -->
+        <div id="nfc-screen">
+            <div class="nfc-area" onclick="simulateNFC()">
+                <div class="nfc-icon">📱</div>
+                <div class="nfc-text">Kartınızı Okutun</div>
+                <div class="nfc-subtext">NFC kartını telefonunuzun arkasına yaklaştırın</div>
+            </div>
+            <button class="skip-btn" onclick="skipNFC()">Geç (Test İçin)</button>
+            <div id="nfc-status" class="status"></div>
+        </div>
+        
+        <!-- Phone Screen -->
+        <div id="phone-screen" class="hidden">
+            <h2 style="margin-bottom: 16px; color: #333;">Telefon Numaranız</h2>
+            <input type="tel" class="phone-input" placeholder="0533 123 45 67" id="phone-input" maxlength="14">
+            <button class="continue-btn" onclick="sendOTP()">SMS Kod Gönder</button>
+            <div id="phone-status" class="status"></div>
+        </div>
+        
+        <!-- OTP Screen -->
+        <div id="otp-screen" class="hidden">
+            <h2 style="margin-bottom: 16px; color: #333;">SMS Kodunu Girin</h2>
+            <input type="text" class="phone-input" placeholder="6 haneli SMS kodu" id="otp-input" maxlength="6">
+            <button class="continue-btn" onclick="verifyOTP()">Doğrula</button>
+            <div id="otp-status" class="status"></div>
+        </div>
+        
+        <!-- Success Screen -->
+        <div id="success-screen" class="hidden">
+            <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+            <h2 style="color: #28a745; margin-bottom: 16px;">Giriş Başarılı!</h2>
+            <p style="color: #666; margin-bottom: 24px;">Hesabınıza başarıyla giriş yaptınız.</p>
+            <button class="continue-btn" onclick="resetFlow()">Baştan Başla</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('🌐 Web app loaded successfully');
+        
+        let currentCard = null;
+        
+        function simulateNFC() {
+            const status = document.getElementById('nfc-status');
+            status.style.display = 'block';
+            status.textContent = '📡 NFC kartı okunuyor...';
+            
+            setTimeout(() => {
+                currentCard = { uid: 'TEST123456', type: 'STUDENT' };
+                status.textContent = '✅ Kart başarıyla okundu: ' + currentCard.uid;
+                setTimeout(() => {
+                    showPhoneScreen();
+                }, 1000);
+            }, 2000);
+        }
+        
+        function skipNFC() {
+            currentCard = { uid: 'SKIP_TEST', type: 'STUDENT' };
+            showPhoneScreen();
+        }
+        
+        function showPhoneScreen() {
+            document.getElementById('nfc-screen').classList.add('hidden');
+            document.getElementById('phone-screen').classList.remove('hidden');
+            document.getElementById('phone-input').focus();
+        }
+        
+        function sendOTP() {
+            const phone = document.getElementById('phone-input').value;
+            if (!phone || phone.length < 10) {
+                showStatus('phone-status', '❌ Geçerli bir telefon numarası girin', '#dc3545');
+                return;
+            }
+            
+            showStatus('phone-status', '📤 SMS gönderiliyor...', '#007bff');
+            
+            // Simulate API call
+            setTimeout(() => {
+                showStatus('phone-status', '✅ SMS kodu gönderildi!', '#28a745');
+                setTimeout(() => {
+                    document.getElementById('phone-screen').classList.add('hidden');
+                    document.getElementById('otp-screen').classList.remove('hidden');
+                    document.getElementById('otp-input').focus();
+                }, 1000);
+            }, 2000);
+        }
+        
+        function verifyOTP() {
+            const otp = document.getElementById('otp-input').value;
+            if (!otp || otp.length !== 6) {
+                showStatus('otp-status', '❌ 6 haneli SMS kodunu girin', '#dc3545');
+                return;
+            }
+            
+            showStatus('otp-status', '🔍 Kod doğrulanıyor...', '#007bff');
+            
+            // Simulate API call
+            setTimeout(() => {
+                if (otp === '123456' || otp === '000000') {
+                    showStatus('otp-status', '✅ Kod doğru!', '#28a745');
+                    setTimeout(() => {
+                        document.getElementById('otp-screen').classList.add('hidden');
+                        document.getElementById('success-screen').classList.remove('hidden');
+                    }, 1000);
+                } else {
+                    showStatus('otp-status', '❌ Geçersiz kod. Tekrar deneyin.', '#dc3545');
+                }
+            }, 1500);
+        }
+        
+        function showStatus(elementId, message, color) {
+            const status = document.getElementById(elementId);
+            status.style.display = 'block';
+            status.textContent = message;
+            status.style.backgroundColor = color === '#dc3545' ? '#f8d7da' : 
+                                         color === '#28a745' ? '#d4edda' : '#d1ecf1';
+            status.style.color = color === '#dc3545' ? '#721c24' : 
+                                color === '#28a745' ? '#155724' : '#0c5460';
+        }
+        
+        function resetFlow() {
+            document.getElementById('success-screen').classList.add('hidden');
+            document.getElementById('nfc-screen').classList.remove('hidden');
+            document.getElementById('phone-input').value = '';
+            document.getElementById('otp-input').value = '';
+            
+            // Hide all status messages
+            document.querySelectorAll('.status').forEach(el => el.style.display = 'none');
+            
+            currentCard = null;
+            console.log('🔄 Flow reset');
+        }
+        
+        // Format phone input
+        document.getElementById('phone-input').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                value = value.substring(0, 11);
+                const formatted = value.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4');
+                e.target.value = formatted;
+            }
+        });
+        
+        // Auto-submit OTP when 6 digits entered
+        document.getElementById('otp-input').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+            if (value.length === 6) {
+                setTimeout(verifyOTP, 500);
+            }
+        });
+        
+        console.log('✅ All event listeners attached');
+    </script>
+</body>
+</html>

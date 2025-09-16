@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Yıldırım Belediyesi Burs Kart",
+    "slug": "yildirim-burs-kart",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#2196F3"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NFCReaderUsageDescription": "Bu uygulama öğrenci kartınızı okumak için NFC kullanır"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2196F3"
+      },
+      "permissions": [
+        "android.permission.NFC",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "package": "com.yildirimbelediyesi.burskart"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
